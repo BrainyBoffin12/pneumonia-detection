@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset
+data/
+
+# Model weights
+models/*.keras
+models/*.h5
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/

@@ -21,3 +21,6 @@ models/*.h5
 
 # VS Code
 .vscode/
+
+# Training results
+results/

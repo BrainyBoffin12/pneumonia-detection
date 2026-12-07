@@ -23,8 +23,8 @@ RESULTS_DIR.mkdir(exist_ok=True)
 def train_model():
 
     # Load training and validation data
-    train_dataset = create_dataset("train.csv", training=True)
-    val_dataset = create_dataset("validation.csv", training=False)
+    train_dataset = create_dataset("train_grouped.csv", training=True)
+    val_dataset = create_dataset("validation_grouped.csv", training=False)
 
     # Build the CNN
     model = build_cnn_model()
@@ -45,7 +45,7 @@ def train_model():
     callbacks = [
 
         tf.keras.callbacks.ModelCheckpoint(
-            filepath=str(MODEL_DIR / "best_cnn.keras"),
+            filepath=str(MODEL_DIR / "best_cnn_grouped.keras"),
             monitor="val_loss",
             save_best_only=True,
             mode="min"
@@ -58,7 +58,7 @@ def train_model():
         ),
 
         tf.keras.callbacks.CSVLogger(
-            str(RESULTS_DIR / "cnn_training_history.csv")
+            str(RESULTS_DIR / "cnn_grouped_training_history.csv")
         )
     ]
 

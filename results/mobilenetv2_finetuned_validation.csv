@@ -1,0 +1,2 @@
+model,threshold,accuracy,normal_recall,pneumonia_recall,roc_auc,true_negative,false_positive,false_negative,true_positive
+MobileNetV2_FineTuned,0.5,0.9861,0.9753694581280788,0.989778534923339,0.9990349,198,5,6,581

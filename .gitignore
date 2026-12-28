@@ -22,5 +22,22 @@ models/*.h5
 # VS Code
 .vscode/
 
-# Training results
-results/
+# Experimental results are excluded by default
+results/*
+
+# Final results and report evidence
+!results/
+!results/mobilenetv2_finetuned_test_metrics.csv
+!results/mobilenetv2_finetuned_test_confusion_matrix.csv
+!results/mobilenetv2_finetuned_validation.csv
+!results/mobilenetv2_preprocessing_comparison.csv
+!results/normal_population_geometry.csv
+!results/test_normal_aspect_ratio_error_analysis.csv
+!results/complete_geometry_comparison.csv
+!results/prediction_distribution_comparison.csv
+!results/normal_false_positive_inspection.png
+!results/prediction_distribution_comparison.png
+!results/validation_prediction_distribution.png
+!results/xray_comparison.png
+
+!models/best_mobilenetv2_finetuned.keras

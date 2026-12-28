@@ -3,8 +3,8 @@ from pathlib import Path
 
 import tensorflow as tf
 
-from src.cnn_model import build_cnn_model
-from src.data_preprocessing import create_dataset
+from cnn_model import build_cnn_model
+from data_preprocessing import create_dataset
 
 
 # Reproducibility
@@ -12,7 +12,7 @@ tf.keras.utils.set_random_seed(42)
 
 
 # Project directories
-PROJECT_DIR = Path(__file__).resolve().parent.parent
+PROJECT_DIR = Path(__file__).resolve().parents[2]
 MODEL_DIR = PROJECT_DIR / "models"
 RESULTS_DIR = PROJECT_DIR / "results"
 
@@ -22,11 +22,21 @@ RESULTS_DIR.mkdir(exist_ok=True)
 
 def train_model():
 
-    # Load training and validation data
-    train_dataset = create_dataset("train_grouped.csv", training=True)
-    val_dataset = create_dataset("validation_grouped.csv", training=False)
+    print("Loading CNN training dataset...")
 
-    # Build the CNN
+    # Load training and validation data
+    train_dataset = create_dataset(
+        "train_grouped.csv",
+        training=True
+    )
+
+    val_dataset = create_dataset(
+        "validation_grouped.csv",
+        training=False
+    )
+
+    print("Building CNN model...")
+
     model = build_cnn_model()
 
     # Configure the learning process
@@ -41,11 +51,10 @@ def train_model():
         ]
     )
 
-    # Save the best model and stop when necessary
+    # Save this experiment separately
     callbacks = [
-
         tf.keras.callbacks.ModelCheckpoint(
-            filepath=str(MODEL_DIR / "best_cnn_grouped.keras"),
+            filepath=str(MODEL_DIR / "best_cnn_augmented.keras"),
             monitor="val_loss",
             save_best_only=True,
             mode="min"
@@ -58,11 +67,12 @@ def train_model():
         ),
 
         tf.keras.callbacks.CSVLogger(
-            str(RESULTS_DIR / "cnn_grouped_training_history.csv")
+            str(RESULTS_DIR / "cnn_augmented_training_history.csv")
         )
     ]
 
-    # Train the model
+    print("Starting CNN training...")
+
     history = model.fit(
         train_dataset,
         validation_data=val_dataset,
@@ -70,7 +80,7 @@ def train_model():
         callbacks=callbacks
     )
 
-    print("Training completed!")
+    print("\nCNN training completed!")
 
     return model, history
 

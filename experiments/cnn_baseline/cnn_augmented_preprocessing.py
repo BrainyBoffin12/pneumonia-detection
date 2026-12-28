@@ -6,18 +6,30 @@ import pandas as pd
 import tensorflow as tf
 
 
-# Configuration
+# Image settings
 IMAGE_SIZE = (224, 224)
 BATCH_SIZE = 16
 
+# Project paths
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 PROCESSED_DIR = PROJECT_DIR / "data" / "processed"
 
 
+# Data augmentation (training images only)
+data_augmentation = tf.keras.Sequential([
+    tf.keras.layers.RandomRotation(0.03),
+    tf.keras.layers.RandomZoom(0.05),
+    tf.keras.layers.RandomTranslation(
+        height_factor=0.03,
+        width_factor=0.03
+    ),
+], name="data_augmentation")
+
+
 def load_manifest(csv_name):
-    """Load a dataset manifest and resolve image paths."""
 
     csv_path = PROCESSED_DIR / csv_name
+
     df = pd.read_csv(csv_path)
 
     df["filepath"] = df["filepath"].apply(
@@ -28,7 +40,6 @@ def load_manifest(csv_name):
 
 
 def preprocess_image(image_path, label):
-    """Load, resize, normalize and prepare one X-ray image."""
 
     image = tf.io.read_file(image_path)
 
@@ -40,26 +51,24 @@ def preprocess_image(image_path, label):
 
     image.set_shape([None, None, 3])
 
-    # Resize while preserving aspect ratio
     image = tf.image.resize_with_pad(
         image,
         IMAGE_SIZE[0],
         IMAGE_SIZE[1]
     )
 
-    # Normalize pixels to [0, 1]
     image = tf.cast(image, tf.float32) / 255.0
 
     return image, label
 
 
 def create_dataset(csv_name, training=False):
-    """Build a TensorFlow dataset from a CSV manifest."""
 
     df = load_manifest(csv_name)
 
-    # Encode labels: NORMAL = 0, PNEUMONIA = 1
-    labels = (df["label"] == "PNEUMONIA").astype(np.int32)
+    labels = (
+        df["label"] == "PNEUMONIA"
+    ).astype(np.int32)
 
     dataset = tf.data.Dataset.from_tensor_slices(
         (df["filepath"].values, labels.values)
@@ -76,6 +85,16 @@ def create_dataset(csv_name, training=False):
         preprocess_image,
         num_parallel_calls=tf.data.AUTOTUNE
     )
+
+    # Apply augmentation only to training images
+    if training:
+        dataset = dataset.map(
+            lambda image, label: (
+                data_augmentation(image, training=True),
+                label
+            ),
+            num_parallel_calls=tf.data.AUTOTUNE
+        )
 
     dataset = dataset.batch(BATCH_SIZE)
 
